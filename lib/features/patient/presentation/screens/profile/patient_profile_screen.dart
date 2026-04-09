@@ -15,6 +15,7 @@ import 'package:memocare/features/patient/presentation/screens/profile/safe_zone
 import 'package:memocare/features/patient/presentation/screens/profile/viewmodels/patient_profile_viewmodel.dart';
 import 'package:memocare/providers/profile_photo_provider.dart';
 import 'package:memocare/widgets/editable_avatar.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ─── THEME ────────────────────────────────────────────────────────────────────
 class _T {
@@ -2210,23 +2211,28 @@ class _PatientProfileScreenState extends ConsumerState<PatientProfileScreen>
               ),
             ],
             SizedBox(height: 12 * scale),
-            Container(
-              padding: EdgeInsets.symmetric(
-                  horizontal: 16 * scale, vertical: 8 * scale),
-              decoration: BoxDecoration(
-                color: const Color(0xFF10B981).withOpacity(0.08),
-                borderRadius: BorderRadius.circular(10),
+            GestureDetector(
+              onTap: () {
+                launchUrl(Uri.parse('tel:$phone'));
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                    horizontal: 16 * scale, vertical: 8 * scale),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF10B981).withOpacity(0.08),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  const Icon(Icons.phone_rounded,
+                      size: 15, color: Color(0xFF10B981)),
+                  SizedBox(width: 6 * scale),
+                  Text(phone,
+                      style: TextStyle(
+                          fontSize: 14 * scale,
+                          color: const Color(0xFF10B981),
+                          fontWeight: FontWeight.w600)),
+                ]),
               ),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.phone_rounded,
-                    size: 15, color: Color(0xFF10B981)),
-                SizedBox(width: 6 * scale),
-                Text(phone,
-                    style: TextStyle(
-                        fontSize: 14 * scale,
-                        color: const Color(0xFF10B981),
-                        fontWeight: FontWeight.w600)),
-              ]),
             ),
             SizedBox(height: 24 * scale),
             SizedBox(

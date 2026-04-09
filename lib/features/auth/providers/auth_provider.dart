@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:memocare/data/datasources/remote/remote_auth_datasource.dart';
 import 'package:memocare/data/models/user/profile.dart';
 import 'package:memocare/data/repositories/auth_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 final remoteAuthDatasourceProvider = Provider<RemoteAuthDatasource>((ref) {
@@ -84,6 +85,15 @@ class AuthController extends AsyncNotifier<void> {
   Future<void> signOut() async {
     state = const AsyncLoading();
     final result = await ref.read(authRepositoryProvider).signOut();
+    
+    // Clear local data to explicitly prevent caching clashes between accounts
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('active_patient_id');
+      // Invalidate providers
+      ref.invalidate(currentUserProvider);
+    } catch (_) {}
+
     result.fold(
       (l) => state = AsyncError(l.message, StackTrace.current),
       (r) => state = const AsyncData(null),

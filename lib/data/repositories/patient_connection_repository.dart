@@ -32,13 +32,28 @@ class PatientConnectionRepository {
           .eq('user_id', userId)
           .maybeSingle();
 
-      if (row == null) {
-        throw Exception('Caregiver profile not found. Please complete your profile first.');
+      if (row != null) {
+        return row['id'] as String;
       }
-      return row['id'] as String;
+
+      // ── Auto-creation Fallback ──
+      // If the profile is missing (e.g. trigger delay), create it now.
+      final user = _supabase.auth.currentUser;
+      final fullName = user?.userMetadata?['fullName'] ?? 
+                      user?.userMetadata?['full_name'] ?? 
+                      'Caregiver';
+      
+      print('[PatientConnectionRepository] ⚠️ Profile missing for $userId. Auto-creating...');
+      
+      final inserted = await _supabase.from('caregiver_profiles').insert({
+        'user_id': userId,
+        'full_name': fullName,
+      }).select('id').single();
+
+      return inserted['id'] as String;
     } catch (e) {
-      if (e is Exception) rethrow;
-      throw Exception('Failed to resolve caregiver identity: $e');
+      print('[PatientConnectionRepository] Error resolving caregiver identity: $e');
+      return null;
     }
   }
 

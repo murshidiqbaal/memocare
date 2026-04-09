@@ -16,7 +16,7 @@ class CaregiverMemoriesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final activePatientId = ref.watch(activePatientIdProvider);
     final linkedPatientsAsync = ref.watch(linkedPatientsProvider);
-    final linkedPatients = linkedPatientsAsync.value ?? [];
+    final linkedPatients = linkedPatientsAsync.valueOrNull ?? [];
     final selectedPatient = linkedPatients.any((p) => p.id == activePatientId)
         ? linkedPatients.firstWhere((p) => p.id == activePatientId)
         : null;

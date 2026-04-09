@@ -37,12 +37,19 @@ class FlutterLoginScreen extends ConsumerWidget {
   }
 
   /// Signup
-  Future<String?> _signupUser(WidgetRef ref, SignupData data) async {
-    final role = data.additionalSignupData?['role']?.toLowerCase() ?? 'patient';
-    const validRoles = ['patient', 'caregiver'];
+  Future<String?> _signupUser(BuildContext context, WidgetRef ref, SignupData data) async {
+    // 1. Pop up a dialog to let the user select their role via Radio Buttons
+    final role = await showDialog<String>(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext dialogContext) {
+        return const _RoleSelectionDialog();
+      },
+    );
 
-    if (!validRoles.contains(role)) {
-      return 'Role must be either "patient" or "caregiver"';
+    // If the user cancelled the dialog, abort sign up
+    if (role == null) {
+      return 'Role selection cancelled.';
     }
 
     final result = await ref.read(authRepositoryProvider).signUp(
@@ -73,7 +80,7 @@ class FlutterLoginScreen extends ConsumerWidget {
         FlutterLogin(
           title: 'MemoCare',
           onLogin: (loginData) => _authUser(ref, loginData),
-          onSignup: (signupData) => _signupUser(ref, signupData),
+          onSignup: (signupData) => _signupUser(context, ref, signupData),
           onRecoverPassword: _recoverPassword,
           theme: LoginTheme(
             primaryColor: Colors.teal,
@@ -97,15 +104,10 @@ class FlutterLoginScreen extends ConsumerWidget {
               displayName: 'Full Name',
               userType: LoginUserType.name,
             ),
-            UserFormField(
-              keyName: 'role',
-              displayName: 'Role (patient/caregiver)',
-              userType: LoginUserType.text,
-            ),
           ],
           messages: LoginMessages(
             additionalSignUpFormDescription:
-                'Enter your details. For Role, type "patient" or "caregiver".',
+                'Enter your details. You will select your role in the next step.',
           ),
           userValidator: (value) {
             if (value == null || value.isEmpty) return 'Email is required';
@@ -133,6 +135,59 @@ class FlutterLoginScreen extends ConsumerWidget {
               ),
             ),
           ),
+      ],
+    );
+  }
+}
+
+class _RoleSelectionDialog extends StatefulWidget {
+  const _RoleSelectionDialog();
+
+  @override
+  State<_RoleSelectionDialog> createState() => _RoleSelectionDialogState();
+}
+
+class _RoleSelectionDialogState extends State<_RoleSelectionDialog> {
+  String? _selectedRole = 'patient';
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Select Your Role'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          RadioListTile<String>(
+            title: const Text('Patient'),
+            value: 'patient',
+            groupValue: _selectedRole,
+            activeColor: Colors.teal,
+            contentPadding: EdgeInsets.zero,
+            onChanged: (value) => setState(() => _selectedRole = value),
+          ),
+          RadioListTile<String>(
+            title: const Text('Caregiver'),
+            value: 'caregiver',
+            groupValue: _selectedRole,
+            activeColor: Colors.teal,
+            contentPadding: EdgeInsets.zero,
+            onChanged: (value) => setState(() => _selectedRole = value),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(null),
+          child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+        ),
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.teal,
+            foregroundColor: Colors.white,
+          ),
+          onPressed: () => Navigator.of(context).pop(_selectedRole),
+          child: const Text('Confirm'),
+        ),
       ],
     );
   }

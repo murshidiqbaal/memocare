@@ -26,6 +26,7 @@ import 'package:memocare/data/repositories/sos_repository.dart';
 import 'package:memocare/data/repositories/voice_assistant_repository.dart';
 import 'package:memocare/providers/supabase_provider.dart';
 import 'package:memocare/services/reminder_notification_service.dart';
+import 'package:memocare/features/auth/providers/auth_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 export 'supabase_provider.dart';
@@ -118,7 +119,7 @@ final caregiverIdProvider = FutureProvider<String>((ref) async {
   ref.keepAlive(); // Cache result for the session — avoids repeated DB round-trips
 
   final supabase = ref.watch(supabaseClientProvider);
-  final user = supabase.auth.currentUser;
+  final user = ref.watch(currentUserProvider);
 
   if (user == null) {
     throw Exception('[caregiverIdProvider] No authenticated user found.');
@@ -166,7 +167,7 @@ final patientIdProvider = FutureProvider<String?>((ref) async {
   ref.keepAlive();
 
   final supabase = ref.watch(supabaseClientProvider);
-  final user = supabase.auth.currentUser;
+  final user = ref.watch(currentUserProvider);
   if (user == null) return null;
 
   final row = await supabase

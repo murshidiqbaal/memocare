@@ -9,11 +9,13 @@ import 'package:memocare/features/patient/presentation/screens/home/widgets/memo
 import 'package:memocare/features/patient/presentation/screens/home/widgets/offline_status_widget.dart';
 import 'package:memocare/features/patient/presentation/screens/home/widgets/reminder_section_card.dart';
 import 'package:memocare/features/patient/presentation/screens/home/widgets/safety_status_card.dart';
+import 'package:memocare/features/patient/presentation/screens/profile/viewmodels/patient_profile_viewmodel.dart';
 import 'package:memocare/features/patient/presentation/screens/memories/memories_screen.dart';
 import 'package:memocare/features/patient/presentation/screens/reminders/add_edit_reminder_screen.dart';
 import 'package:memocare/features/patient/presentation/screens/reminders/reminder_list_screen.dart';
 import 'package:memocare/features/patient/presentation/screens/sos/patient_emergency_alert_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 // ─────────────────────────────────────────────────────────────
 //  Design tokens — warm morning light
@@ -254,24 +256,19 @@ class _PatientDashboardTabState extends ConsumerState<PatientDashboardTab>
 
                     const SizedBox(height: 20),
 
-                    // Caregiver card
-                    // _SlideIn(
-                    //   anim: _stagger(2),
-                    //   child: _SectionLabel(
-                    //     label: 'My Caregiver',
-                    //     icon: Icons.favorite_rounded,
-                    //     color: _D.lavender,
-                    //   ),
-                    // ),
-                    // const SizedBox(height: 10),
-                    // _SlideIn(
-                    //   anim: _stagger(2),
-                    //   child: _CardShell(
-                    //     child: const CaregiverDashCard(),
-                    //   ),
-                    // ),
-
-                    const SizedBox(height: 20),
+                    // Caregiver phone
+                    if (profileAsync.value != null) ...[
+                      _SlideIn(
+                        anim: _stagger(2),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: _CaregiverPhoneWidget(patientId: profileAsync.value!.id),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                    ] else ...[
+                      const SizedBox(height: 20), // fallback spacing
+                    ],
 
                     // Safety status
                     if (profileAsync.value != null) ...[
@@ -920,6 +917,59 @@ class _SlideIn extends AnimatedWidget {
     return Transform.translate(
       offset: Offset(0, 28 * (1 - anim.value)),
       child: Opacity(opacity: anim.value.clamp(0.0, 1.0), child: child),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+//  Caregiver Phone Widget
+// ─────────────────────────────────────────────────────────────
+class _CaregiverPhoneWidget extends ConsumerWidget {
+  final String patientId;
+  const _CaregiverPhoneWidget({required this.patientId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final caregivers = ref.watch(patientCaregiversProvider(patientId));
+    final scale = MediaQuery.of(context).size.width / 375.0;
+
+    return caregivers.when(
+      data: (links) {
+        if (links.isEmpty) return const SizedBox.shrink();
+        final link = links.first;
+        final cp = link['caregiver_profiles'] is Map<String, dynamic>
+            ? link['caregiver_profiles'] as Map<String, dynamic>
+            : <String, dynamic>{};
+        final phone = (cp['phone_number'] ?? cp['phone'])?.toString() ?? '';
+
+        if (phone.isEmpty) return const SizedBox.shrink();
+
+        return GestureDetector(
+          onTap: () {
+            launchUrl(Uri.parse('tel:$phone'));
+          },
+          child: Container(
+            padding: EdgeInsets.symmetric(
+                horizontal: 16 * scale, vertical: 8 * scale),
+            decoration: BoxDecoration(
+              color: const Color(0xFF10B981).withOpacity(0.08),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.phone_rounded,
+                  size: 15, color: Color(0xFF10B981)),
+              SizedBox(width: 6 * scale),
+              Text('Emergency Contact • $phone',
+                  style: TextStyle(
+                      fontSize: 14 * scale,
+                      color: const Color(0xFF10B981),
+                      fontWeight: FontWeight.w600)),
+            ]),
+          ),
+        );
+      },
+      loading: () => const SizedBox.shrink(),
+      error: (_, __) => const SizedBox.shrink(),
     );
   }
 }

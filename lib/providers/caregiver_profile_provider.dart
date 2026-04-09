@@ -8,10 +8,15 @@ import 'service_providers.dart'; // Add import to access the provider
 
 // Provider is now in service_providers.dart
 
+import 'package:memocare/features/auth/providers/auth_provider.dart';
+
 /// Async Provider for the Caregiver Profile
 final caregiverProfileProvider =
-    StateNotifierProvider<CaregiverProfileNotifier, AsyncValue<Caregiver?>>(
+    StateNotifierProvider.autoDispose<CaregiverProfileNotifier, AsyncValue<Caregiver?>>(
         (ref) {
+  // Watch currentUserProvider so this notifier is torn down and rebuilt 
+  // immediately if the authentication state changes (e.g. sign in/out).
+  ref.watch(currentUserProvider);
   return CaregiverProfileNotifier(ref.read(caregiverRepositoryProvider));
 });
 

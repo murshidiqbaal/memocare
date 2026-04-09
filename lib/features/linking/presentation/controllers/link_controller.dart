@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../providers/auth_provider.dart';
+import '../../../../providers/active_patient_provider.dart';
+import '../../../../providers/caregiver_patients_provider.dart';
 import '../../data/models/caregiver_patient_link.dart';
 import '../../data/models/invite_code.dart';
 import '../../data/repositories/link_repository.dart';
@@ -60,8 +62,13 @@ class LinkController extends StateNotifier<AsyncValue<void>> {
 
       await _repo.linkPatient(user.id, code);
       state = const AsyncData(null);
-      // Refresh list
+      // Refresh local list
       _ref.invalidate(linkedProfilesProvider);
+      
+      // CRITICAL FIX: Refresh global dashboard providers!
+      // This forces the dashboard to instantly show the newly linked patient without restarting
+      _ref.invalidate(linkedPatientsProvider);
+      _ref.invalidate(caregiverPatientsProvider);
     } catch (e, st) {
       state = AsyncError(e, st);
     }

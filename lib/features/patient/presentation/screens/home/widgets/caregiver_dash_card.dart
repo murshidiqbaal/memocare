@@ -264,17 +264,22 @@ class CaregiverDashCard extends ConsumerWidget {
               GestureDetector(
                 onTap: () => _call(caregiver.phone!),
                 child: Container(
-                  padding: EdgeInsets.all(10 * scale),
+                  padding: EdgeInsets.symmetric(
+                      horizontal: 16 * scale, vertical: 8 * scale),
                   decoration: BoxDecoration(
-                    color: Colors.green.shade50,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.green.shade200),
+                    color: const Color(0xFF10B981).withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(
-                    Icons.phone,
-                    color: Colors.green.shade700,
-                    size: 24 * scale,
-                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    const Icon(Icons.phone_rounded,
+                        size: 15, color: Color(0xFF10B981)),
+                    SizedBox(width: 6 * scale),
+                    Text(caregiver.phone!,
+                        style: TextStyle(
+                            fontSize: 14 * scale,
+                            color: const Color(0xFF10B981),
+                            fontWeight: FontWeight.w600)),
+                  ]),
                 ),
               ),
           ],

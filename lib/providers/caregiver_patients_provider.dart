@@ -61,6 +61,7 @@ class CaregiverConnectionController extends AsyncNotifier<void> {
       
       // Refresh the list of patients
       ref.invalidate(linkedPatientsProvider);
+      ref.invalidate(caregiverPatientsProvider);
     });
   }
 

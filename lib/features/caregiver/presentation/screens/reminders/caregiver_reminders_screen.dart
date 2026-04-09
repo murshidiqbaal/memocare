@@ -45,7 +45,7 @@ class CaregiverRemindersScreen extends ConsumerWidget {
     final viewModel = ref.read(caregiverReminderProvider.notifier);
     final activePatientId = ref.watch(activePatientIdProvider);
     final linkedPatientsAsync = ref.watch(linkedPatientsProvider);
-    final linkedPatients = linkedPatientsAsync.value ?? [];
+    final linkedPatients = linkedPatientsAsync.valueOrNull ?? [];
 
     final selectedPatient = linkedPatients.any((p) => p.id == activePatientId)
         ? linkedPatients.firstWhere((p) => p.id == activePatientId)
